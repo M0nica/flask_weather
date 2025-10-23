@@ -19,6 +19,10 @@ class FlaskWeatherTestCase(unittest.TestCase):
     def test_invalid_route_returns_404_page(self):
         request = self.app.get('/doesnotexist')
         self.assertEqual(404, request.status_code)
+class Config:
+    SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key')
+    WEATHER_KEY = os.environ.get('WEATHER_KEY')
+    CELSIUS = os.environ.get('CELSIUS', 'False').lower() == 'true'
 
 if __name__ == '__main__':
     unittest.main()
