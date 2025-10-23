@@ -80,6 +80,31 @@ def weather(ip_coordinates, city, state):
 @app.route('/404')
 def error_page():
     return render_template('404.html')
+# 当前代码
+def get_geo_info(city, state):
+    # 缺少异常处理
+    url = 'http://www.datasciencetoolkit.org/maps/api/geocode/json?sensor=false&address=%s,%s' % (city, state)
+    response = requests.get(url)
+    js = response.json()
+    
+    # 添加重试机制和备用服务
+def get_geo_info_improved(city, state, retries=3):
+    for attempt in range(retries):
+        try:
+                # 使用更可靠的 geocoding 服务
+            url = f'https://geocode.maps.co/search?q={city},{state}'
+            response = requests.get(url, timeout=5)
+            if response.status_code == 200:
+                data = response.json()
+                if data:
+                    lat = data[0]['lat']
+                    lon = data[0]['lon']
+                    return get_geo_str(lat, lon)
+        except (requests.RequestException, KeyError, IndexError) as e:
+            if attempt == retries - 1:
+                return None
+            time.sleep(1)
+        return None
 
 if __name__ == '__main__':
     app.run()

@@ -177,7 +177,40 @@ def weather_commentary(temperature):
         return temperature_level[5]
     elif temperature <= 24:
         return temperature_level[6]
-
-
+# 扩展天气信息
+def get_extended_weather_info(data):
+    return {
+        'current_temp': int(data['currently']['temperature']),
+        'feels_like': int(data['currently']['apparentTemperature']),
+        'humidity': int(data['currently']['humidity'] * 100),
+        'wind_speed': data['currently']['windSpeed'],
+        'visibility': data['currently'].get('visibility', 'N/A'),
+        'uv_index': data['currently'].get('uvIndex', 0),
+        'daily_summary': data['daily']['summary'],
+        'hourly_data': data['hourly']['data'][:12]  # 接下来12小时
+    }
+@app.route('/search', methods=['POST'])
+def search_location():
+    location = request.form.get('location')
+    if location:
+        # 解析位置并获取天气
+        geo_info = geocode_location(location)
+        if geo_info:
+            return redirect(url_for('weather', 
+                                  city=geo_info['city'], 
+                                  state=geo_info['state']))
+    return redirect(url_for('location'))
+def get_forecast_data(data, days=3):
+    forecast = []
+    for i in range(days):
+        day_data = data['daily']['data'][i]
+        forecast.append({
+            'date': datetime.fromtimestamp(day_data['time']).strftime('%A'),
+            'high_temp': int(day_data['temperatureHigh']),
+            'low_temp': int(day_data['temperatureLow']),
+            'icon': day_data['icon'],
+            'precip_prob': int(day_data['precipProbability'] * 100)
+        })
+    return forecast
 if __name__ == '__main__':
     app.run()
